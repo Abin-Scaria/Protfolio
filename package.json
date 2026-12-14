@@ -1,0 +1,30 @@
+{
+  "name": "midnight-studio-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --react-plugin --jsx-a11y-plugin --nextjs-plugin --deny-warnings app next.config.ts postcss.config.mjs",
+    "check:assets": "node scripts/check-assets.mjs",
+    "prebuild": "npm run check:assets"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5",
+    "@fontsource-variable/montserrat": "^5",
+    "next": "^16",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "oxlint": "^1.97.0",
+    "tailwindcss": "^4",
+    "typescript": "^5.9.3"
+  }
+}

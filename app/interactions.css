@@ -1,0 +1,258 @@
+/* The server-rendered layout is also the reduced-motion version. */
+:root {
+  --ease-out: cubic-bezier(.22, .72, .22, 1);
+  --quick: 160ms;
+}
+
+.email-actions { min-width: 0; }
+.email-actions a { user-select: all; overflow-wrap: anywhere; }
+.copy-email {
+  font-size: 14px;
+  font-weight: 550;
+  border: 1px solid var(--line);
+  background: #a6caff0b;
+  border-radius: 12px;
+  min-height: 44px;
+  width: 108px;
+}
+.copy-email:hover, .close-preview:hover, .viewer-tools button:hover { color: var(--accent); }
+.button:focus-visible, .copy-email:focus-visible { outline-offset: 4px; }
+.button:active, .copy-email:active { box-shadow: inset 0 2px 6px #0003; }
+.skill-grid > :only-child { grid-column: 1 / -1; }
+.skill-grid li { max-width: 100%; }
+.project:target, .interactive:focus-within { border-color: #b7cee985; }
+.project:target { box-shadow: inset 0 2px 0 var(--accent); }
+.project-link:focus-visible { outline-offset: 3px; }
+
+/* Previews use the native top layer and keep the original PDF available. */
+html:has(.viewer[open]) { overflow: hidden; padding-inline-end: var(--scrollbar, 0px); }
+.viewer {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(1040px, 94vw);
+  height: min(94dvh, 960px);
+  max-height: 96dvh;
+  max-width: 96vw;
+  padding: 0;
+  color: #f7f9fd;
+  background: #0d1825;
+  border: 1px solid #43546a;
+  border-radius: var(--radius);
+  box-shadow: 0 25px 90px #0008;
+}
+.viewer[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
+.viewer::backdrop { background: #020913d9; }
+.viewer-heading, .viewer-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px clamp(14px, 2.2vw, 26px);
+  font-size: 15px;
+}
+.viewer-heading strong { line-height: 1.35; text-wrap: balance; }
+.close-preview {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff0c;
+}
+.viewer-page { overflow: auto; overscroll-behavior: contain; background: #050a11; }
+.viewer-page output { display: block; margin: 1.5rem; }
+.viewer-sheet { height: 100%; width: 100%; position: relative; }
+.viewer-sheet img { object-fit: contain; }
+.viewer-page[data-zoom="true"] .viewer-sheet { width: max(1450px, 150%); height: auto; }
+.viewer-page[data-zoom="true"] .viewer-sheet img {
+  position: static !important;
+  height: auto !important;
+}
+.viewer-tools { flex-wrap: wrap; font-size: 14px; }
+.viewer-tools a:last-child { color: var(--accent); }
+@media (max-width: 480px) {
+  .viewer-tools { padding: 4px 12px; }
+  .viewer-tools .text-link { font-size: 13px; }
+  .viewer-heading { font-size: 14px; }
+}
+
+.nav-line, .motion-toggle, .spotlight { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  /* The original wave image moves independently of pointer parallax. */
+  .hero-light { transition: transform 700ms var(--ease-out); }
+  .hero-light::before {
+    animation: waves 17s ease-in-out infinite;
+    transform-origin: 55% 55%;
+  }
+  @keyframes waves {
+    0%, 100% { transform: scale(1.09,1.12) translate(-1.8%, 1.6%) skewY(-.6deg); }
+    32% { transform: scale(1.14,1.17) translate(2.6%, -2.7%) skewY(.65deg); }
+    66% { transform: scale(1.11,1.13) translate(-.5%, .8%) skewY(.5deg); }
+  }
+  .eyebrow .rim { background: none; }
+  .eyebrow .rim::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 320%;
+    background: linear-gradient(110deg, #c7794677 35%, #ffb473 46%, #fff2d9 50%, #ffc28e 54%, #d7835080 65%);
+    animation: copper 4.5s linear infinite;
+  }
+  @keyframes copper {
+    from { transform: translateX(-68.75%); }
+    to { transform: translateX(0); }
+  }
+  .motion-toggle {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    inset: auto max(5%, (100% - 1200px) / 2) 14px auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: #eef5ff;
+    background: radial-gradient(closest-side, #091423aa 73%, #cfdef349 74% 77%, transparent 80%);
+  }
+  .motion-toggle:is(:hover, :focus-visible) { color: var(--accent); }
+  .hero:has(.motion-toggle[data-paused="true"]) .hero-light { transform: none !important; }
+  .hero:is(.offscreen, :has(.motion-toggle[data-paused="true"])) .hero-light::before,
+  .hero:is(.offscreen, :has(.motion-toggle[data-paused="true"])) .eyebrow .rim::after {
+    animation-play-state: paused;
+  }
+
+  /* All elements are readable before JS, between animations and on failure. */
+  @keyframes entrance {
+    from { opacity: .28; transform: translateY(24px); }
+    to { opacity: 1; transform: none; }
+  }
+  .hero :is(h1, .intro, .availability, .actions) {
+    animation: entrance 880ms var(--ease-out) backwards;
+  }
+  .hero .intro { animation-delay: 110ms; }
+  .hero .availability { animation-delay: 210ms; }
+  .hero .actions { animation-delay: 320ms; }
+  .entered {
+    animation: entrance 740ms var(--ease-out) var(--delay, 0ms) backwards;
+  }
+  .entered:focus-within, .hero .actions:focus-within { animation-duration: 0s; animation-delay: 0s; }
+
+  .timeline-row::after, .studies article + article::before {
+    content: "";
+    position: absolute;
+    background: linear-gradient(var(--accent), #8ea1bb);
+  }
+  .timeline-row::after { inset: 0 auto 0 -1px; width: 1px; transform-origin: top; }
+  .timeline-row::before { z-index: 1; }
+  .timeline.entered .timeline-row::after { animation: trace 1.2s var(--ease-out) 150ms backwards; }
+  @keyframes trace { from { transform: scaleY(.02); } }
+  .studies article { position: relative; }
+  .studies article + article::before {
+    inset: -1px 0 auto;
+    height: 1px;
+    transform-origin: left;
+    opacity: 0;
+    background: linear-gradient(90deg, var(--accent), #ffaf6e33);
+  }
+  .studies article.entered + article.entered::before { animation: progress 1.3s var(--ease-out); }
+  @keyframes progress {
+    from { opacity: 1; transform: scaleX(0); }
+    75% { opacity: .9; transform: scaleX(1); }
+    to { opacity: 0; }
+  }
+  .studies .entered .tile, .skill-grid .entered li {
+    animation: step-in 520ms var(--ease-out) min(490ms, var(--delay) + 90ms + var(--step, 0ms)) backwards;
+  }
+  .skill-grid li:nth-child(2) { --step: 60ms; }
+  .skill-grid li:nth-child(3) { --step: 120ms; }
+  .skill-grid li:nth-child(4) { --step: 180ms; }
+  .skill-grid li:nth-child(5) { --step: 240ms; }
+  .skill-grid li:nth-child(6) { --step: 300ms; }
+  @keyframes step-in {
+    from { opacity: .25; transform: translateY(12px) scale(.92); }
+  }
+  @media (min-width: 901px) {
+    .navigation:has(.nav-line[style]) a[aria-current]::after { opacity: 0; }
+    .nav-line[style] {
+      display: block;
+      position: absolute;
+      pointer-events: none;
+      left: 0;
+      bottom: calc(50% - .8em - 8px);
+      width: 50px;
+      height: 3px;
+      border-radius: 3px;
+      transform-origin: left;
+      background: #ff9f5b;
+      transition: transform 430ms cubic-bezier(.2,.8,.2,1);
+    }
+  }
+  .navigation a:not(.avatar)::after { transition: opacity var(--quick), transform 250ms var(--ease-out); }
+  .navigation a, .text-link, .filters button, .button, .interactive, .close-preview, .copy-email, .skill-grid li {
+    transition: transform 260ms var(--ease-out), color var(--quick), border-color var(--quick), background-color var(--quick);
+  }
+  .section-links[data-open="true"] { animation: step-in 190ms var(--ease-out); }
+  .button .icon, .text-link .icon, .project-body .icon, .skill-grid img, .certificates article > div:first-child > :first-child {
+    transition: transform 300ms var(--ease-out);
+  }
+  .project .device { transition: transform 580ms var(--ease-out); }
+  .project .showcase::after { transition: opacity 360ms ease; }
+  .project:is(:focus-within, :hover) .device {
+    transform: perspective(850px) translateY(-2%) rotateY(4deg) rotateX(3deg) rotateZ(-1deg) scale(1.065);
+  }
+  .project:is(:focus-within, :hover) .showcase::after { opacity: .38; }
+  .project:is(:focus-within, :hover) h3 ~ span .icon { transform: translate(3px,-3px); }
+  .button.cream { position: relative; overflow: hidden; }
+  .button.cream::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 28%, #ffffffc9 48%, transparent 66%);
+    transform: translateX(-100%);
+  }
+  .button.cream:is(:hover, :focus-visible)::before { animation: shimmer 750ms ease-out; }
+  @keyframes shimmer { to { transform: translateX(100%); } }
+
+  @media (hover: hover) and (pointer: fine) {
+    .spotlight {
+      display: block;
+      position: absolute;
+      width: 480px;
+      height: 480px;
+      left: -240px;
+      top: -240px;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(closest-side, #ffae6d38, #ffc18a0d 62%, transparent);
+      transition: opacity 220ms ease;
+    }
+    #washify .spotlight { background: radial-gradient(closest-side, #6ecaff40, #80baff12 62%, transparent); }
+    .project:hover .spotlight { opacity: 1; }
+    .button:hover, .skill-grid li:hover { transform: translateY(-3px); }
+    .interactive:hover { transform: translateY(-6px); }
+    .interactive:hover, .skill-grid li:hover { border-color: #8cc7ffab; }
+    #cafe-q:hover, .certificates article:hover { border-color: #ffaf74ab; }
+    .skill-grid li:hover img, .certificates article:hover > div:first-child > :first-child {
+      transform: scale(1.15) rotate(-5deg);
+    }
+    .button.cream:hover .icon { transform: translate(2px,-2px); }
+    .button[download]:hover .icon { transform: translateY(2px); }
+    .section-heading a:hover .icon { transform: translateX(3px); }
+  }
+  .button:active, .filters button:active, .copy-email:active { transform: scale(.975); transition-duration: 90ms; }
+  .viewer, .viewer::backdrop {
+    transition: opacity 180ms ease-out, transform 220ms var(--ease-out),
+      display 220ms allow-discrete, overlay 220ms allow-discrete;
+  }
+  .viewer:not([open]), .viewer:not([open])::backdrop { opacity: 0; }
+  .viewer:not([open]) { transform: translateY(10px) scale(.987); }
+  @starting-style {
+    .viewer[open], .viewer[open]::backdrop { opacity: 0; }
+    .viewer[open] { transform: translateY(10px) scale(.987); }
+  }
+}
